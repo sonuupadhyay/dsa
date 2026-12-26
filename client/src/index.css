@@ -23,6 +23,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Keep browser-autofilled inputs crisp white matching the Light Blue + White design */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f8fbff inset !important;
+  -webkit-text-fill-color: #172554 !important;
+  caret-color: #172554;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .hero-wave-bg {
   background:
     radial-gradient(ellipse 75% 58% at 50% 0%, #dcebff 0%, #edf5ff 44%, #ffffff 100%);

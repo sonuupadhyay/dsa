@@ -15,7 +15,7 @@ export function AuthLayout({
   return (
     <div className="min-h-screen dashboard-canvas flex flex-col lg:flex-row">
       {/* Left Royal-Blue & Light-Blue Fintech Showcase Panel */}
-      <div className="hidden lg:flex lg:w-[46%] xl:w-[44%] flex-col justify-between member-card-bg text-white p-10 xl:p-12 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[46%] xl:w-[44%] flex-col justify-between member-card-bg text-white p-8 xl:p-10 relative overflow-hidden">
         {/* Subtle holographic shimmer & concentric depth rings */}
         <div
           aria-hidden="true"
@@ -70,14 +70,14 @@ export function AuthLayout({
           </div>
 
           {/* Mini 3D Loan Artwork Strip */}
-          <div className="mt-7 grid grid-cols-3 gap-3 max-w-md">
+          <div className="mt-6 grid grid-cols-3 gap-3 max-w-md">
             {[
               { img: '/images/loans/property-finance.jpg', label: 'Property' },
               { img: '/images/loans/business-finance.jpg', label: 'Business' },
               { img: '/images/loans/personal-loan.jpg', label: 'Personal' },
             ].map((item) => (
-              <Tilt3D key={item.label} maxTilt={10} scale={1.04} className="rounded-xl">
-                <div className="rounded-xl bg-white/95 p-1.5 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.35)] border border-white">
+              <Tilt3D key={item.label} maxTilt={10} scale={1.04} glare={false} className="rounded-xl">
+                <div className="rounded-xl bg-white p-1.5 shadow-[0_14px_30px_-10px_rgba(15,23,42,0.38)] border border-white">
                   <div className="h-16 w-full rounded-lg overflow-hidden bg-[#F2F7FF]">
                     <img
                       src={item.img}
@@ -85,7 +85,7 @@ export function AuthLayout({
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <p className="text-[10.5px] font-bold text-nsc-heading text-center mt-1">
+                  <p className="text-[11px] font-bold text-[#0F1E46] text-center mt-1.5 mb-0.5 leading-none">
                     {item.label}
                   </p>
                 </div>
@@ -94,7 +94,7 @@ export function AuthLayout({
           </div>
 
           {/* Glass Trust Feature Cards */}
-          <div className="mt-7 space-y-2.5 max-w-md">
+          <div className="mt-6 space-y-2.5 max-w-md">
             {[
               {
                 icon: <ShieldCheck className="h-4 w-4" />,
@@ -114,7 +114,7 @@ export function AuthLayout({
             ].map((feat) => (
               <div
                 key={feat.title}
-                className="flex items-start gap-3 rounded-xl bg-white/12 border border-white/20 backdrop-blur-md p-3"
+                className="flex items-start gap-3 rounded-xl bg-white/15 border border-white/25 backdrop-blur-md p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20 text-white">
                   {feat.icon}
