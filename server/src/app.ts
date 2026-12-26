@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
-import { allowedOrigins, env } from './config/env.js';
+import { isOriginAllowed } from './config/env.js';
 import { logger } from './config/logger.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { sanitizeMiddleware } from './middleware/sanitize.js';
@@ -26,24 +26,23 @@ export function createApp() {
     })
   );
 
-  app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin) return callback(null, true);
-        const normalizedOrigin = origin.replace(/\/+$/, '');
-        if (allowedOrigins.includes(normalizedOrigin)) return callback(null, true);
-        if (env.NODE_ENV !== 'production' && /^http:\/\/localhost:\d+$/.test(normalizedOrigin)) {
-          return callback(null, true);
-        }
-        return callback(
-          new AppError(403, 'CORS_ORIGIN_DENIED', 'Origin is not allowed by CORS policy.')
-        );
-      },
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
-    })
-  );
+  const corsOptions: cors.CorsOptions = {
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      if (isOriginAllowed(origin)) return callback(null, true);
+      return callback(
+        new AppError(403, 'CORS_ORIGIN_DENIED', 'Origin is not allowed by CORS policy.')
+      );
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+    optionsSuccessStatus: 204,
+  };
+
+  // Single CORS middleware registered before routes, auth, and rate limiting
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
 
   app.use(compression());
   app.use(cookieParser());

@@ -73,7 +73,13 @@ if (parsed.data.NODE_ENV === 'production' && parsed.data.OTP_PROVIDER === 'local
 
 export const env = parsed.data;
 
-const PRODUCTION_FRONTEND_ORIGINS = ['https://client-vert-six-66.vercel.app'];
+const PRODUCTION_FRONTEND_ORIGINS = [
+  'https://client-vert-six-66.vercel.app',
+  'https://client-qppooap9e-sonu-dc54.vercel.app',
+];
+
+// Strictly allow preview deployments belonging to THIS Vercel project only
+const PROJECT_VERCEL_PREVIEW_REGEX = /^https:\/\/client-[a-z0-9-]+-sonu-dc54\.vercel\.app$/i;
 
 export const allowedOrigins = Array.from(
   new Set(
@@ -89,3 +95,13 @@ export const allowedOrigins = Array.from(
       .filter(Boolean)
   )
 );
+
+export function isOriginAllowed(origin: string): boolean {
+  const normalized = origin.replace(/\/+$/, '');
+  if (allowedOrigins.includes(normalized)) return true;
+  if (PROJECT_VERCEL_PREVIEW_REGEX.test(normalized)) return true;
+  if (env.NODE_ENV !== 'production' && /^http:\/\/localhost:\d+$/.test(normalized)) {
+    return true;
+  }
+  return false;
+}
