@@ -307,7 +307,7 @@ async function run() {
   for (const cat of CATEGORIES) {
     await LoanCategory.findOneAndUpdate(
       { slug: cat.slug },
-      { $set: { ...cat, isActive: true } },
+      { $setOnInsert: { ...cat, isActive: true } },
       { upsert: true, new: true }
     );
   }
@@ -317,7 +317,7 @@ async function run() {
     await LoanProduct.findOneAndUpdate(
       { slug: product.slug },
       {
-        $set: {
+        $setOnInsert: {
           ...product,
           sortOrder: i + 1,
           isActive: true,

@@ -82,11 +82,21 @@ export function HomePage() {
   const categoriesQuery = useQuery({
     queryKey: ['public-categories'],
     queryFn: publicService.getCategories,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+  });
+
+  const productsQuery = useQuery({
+    queryKey: ['public-products', 'all'],
+    queryFn: () => publicService.getProducts(),
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
   });
 
   const faqsQuery = useQuery({
     queryKey: ['public-faqs'],
     queryFn: publicService.getFaqs,
+    staleTime: 60_000,
   });
 
   // Live EMI calculator state (exact formula: EMI = P * R * (1+R)^N / ((1+R)^N - 1))
@@ -281,6 +291,29 @@ export function HomePage() {
             <Skeleton className="h-60" />
             <Skeleton className="h-60" />
           </div>
+        ) : categoriesQuery.isError ? (
+          <Card className="mt-10 p-8 text-center max-w-xl mx-auto">
+            <p className="text-sm font-bold text-nsc-heading">
+              Catalog is temporarily unreachable
+            </p>
+            <p className="text-xs text-nsc-muted mt-1">
+              {extractErrorMessage(
+                categoriesQuery.error,
+                'Could not reach the backend API. Please try again.'
+              )}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4 rounded-xl"
+              onClick={() => {
+                void categoriesQuery.refetch();
+                void productsQuery.refetch();
+              }}
+            >
+              Retry
+            </Button>
+          </Card>
         ) : featuredCategories.length > 0 ? (
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredCategories.map((cat) => (
@@ -328,10 +361,10 @@ export function HomePage() {
         ) : (
           <Card className="mt-10 p-8 text-center max-w-xl mx-auto">
             <p className="text-sm font-semibold text-nsc-heading">
-              Catalog is temporarily unreachable
+              No loan categories are currently published.
             </p>
             <p className="text-xs text-nsc-muted mt-1">
-              Please make sure the backend API is running and try again.
+              Please check back shortly once categories are published.
             </p>
           </Card>
         )}
@@ -339,7 +372,9 @@ export function HomePage() {
         <div className="mt-9 text-center">
           <Link to="/products">
             <Button variant="secondary" className="rounded-full px-6">
-              View All 24 Loan Products
+              {productsQuery.data && productsQuery.data.length > 0
+                ? `View All ${productsQuery.data.length} Loan Products`
+                : 'View Loan Products'}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>

@@ -37,24 +37,49 @@ export interface FaqItem {
   category: string;
 }
 
+function assertArrayResponse<T>(payload: unknown, endpoint: string): T[] {
+  if (
+    payload &&
+    typeof payload === 'object' &&
+    'success' in payload &&
+    (payload as ApiResponse<unknown>).success === true &&
+    Array.isArray((payload as ApiResponse<unknown>).data)
+  ) {
+    return (payload as ApiResponse<T[]>).data;
+  }
+  throw new Error(`Invalid response received from ${endpoint}.`);
+}
+
 export const publicService = {
   async getCategories() {
     const res = await api.get<ApiResponse<LoanCategory[]>>('/public/categories');
-    return res.data.data;
+    return assertArrayResponse<LoanCategory>(res.data, '/public/categories');
   },
-  async getProducts(params?: { category?: string; q?: string }) {
+  async getProducts(params?: {
+    category?: string;
+    q?: string;
+    sort?: 'order' | 'name_asc' | 'name_desc';
+  }) {
     const search = new URLSearchParams();
     if (params?.category) search.set('category', params.category);
     if (params?.q) search.set('q', params.q);
+    if (params?.sort) search.set('sort', params.sort);
     const qs = search.toString();
-    const res = await api.get<ApiResponse<LoanProduct[]>>(
-      `/public/products${qs ? `?${qs}` : ''}`
-    );
+    const endpoint = `/public/products${qs ? `?${qs}` : ''}`;
+    const res = await api.get<ApiResponse<LoanProduct[]>>(endpoint);
+    return assertArrayResponse<LoanProduct>(res.data, endpoint);
+  },
+  async getProductBySlug(slug: string) {
+    const endpoint = `/public/products/${encodeURIComponent(slug)}`;
+    const res = await api.get<ApiResponse<LoanProduct>>(endpoint);
+    if (!res.data?.success || !res.data?.data) {
+      throw new Error(`Invalid response received from ${endpoint}.`);
+    }
     return res.data.data;
   },
   async getFaqs() {
     const res = await api.get<ApiResponse<FaqItem[]>>('/public/faqs');
-    return res.data.data;
+    return assertArrayResponse<FaqItem>(res.data, '/public/faqs');
   },
   async submitContact(payload: {
     fullName: string;

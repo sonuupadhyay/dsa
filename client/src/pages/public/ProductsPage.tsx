@@ -11,6 +11,8 @@ import {
   LayoutGrid,
   List,
   Sparkles,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import {
@@ -28,7 +30,7 @@ import { Button } from '@/components/ui/Button';
 import { Tilt3D } from '@/components/ui/Tilt3D';
 import { useAuthStore } from '@/stores/auth.store';
 import { getLoanProductImage } from '@/lib/loanImages';
-import { cn } from '@/lib/utils';
+import { cn, extractErrorMessage, formatINR } from '@/lib/utils';
 
 const CATEGORY_TOP_BORDER: Record<LoanCategory['accent'], string> = {
   blue: 'border-t-2 border-t-blue-500/80',
@@ -61,18 +63,25 @@ export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategory = searchParams.get('category') || 'all';
   const [searchText, setSearchText] = useState(searchParams.get('q') || '');
+  const [sortBy, setSortBy] = useState<'order' | 'name_asc' | 'name_desc'>('order');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedProduct, setSelectedProduct] = useState<LoanProduct | null>(null);
 
   const categoriesQuery = useQuery({
     queryKey: ['public-categories'],
     queryFn: publicService.getCategories,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
   });
 
   const allProductsQuery = useQuery({
     queryKey: ['public-products', 'all'],
     queryFn: () => publicService.getProducts(),
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
   });
+
+  const hasApiError = allProductsQuery.isError || categoriesQuery.isError;
 
   const categoryMap = useMemo(() => {
     const map = new Map<string, LoanCategory>();
@@ -90,7 +99,7 @@ export function ProductsPage() {
 
   const filteredProducts = useMemo(() => {
     const query = searchText.trim().toLowerCase();
-    return (allProductsQuery.data || []).filter((p) => {
+    const list = (allProductsQuery.data || []).filter((p) => {
       if (activeCategory !== 'all' && p.categorySlug !== activeCategory) return false;
       if (!query) return true;
       return (
@@ -99,7 +108,14 @@ export function ProductsPage() {
         p.categorySlug.replace(/-/g, ' ').includes(query)
       );
     });
-  }, [allProductsQuery.data, activeCategory, searchText]);
+    if (sortBy === 'name_asc') {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortBy === 'name_desc') {
+      return [...list].sort((a, b) => b.name.localeCompare(a.name));
+    }
+    return list;
+  }, [allProductsQuery.data, activeCategory, searchText, sortBy]);
 
   const categoryTabs = [
     { id: 'all', label: 'All Products', count: allProductsQuery.data?.length },
@@ -230,10 +246,23 @@ export function ProductsPage() {
             </div>
 
             <div className="flex items-center justify-between lg:justify-end gap-3 shrink-0">
-              <p className="text-xs font-semibold text-nsc-muted tabular-nums">
-                Showing <span className="text-nsc-heading">{filteredProducts.length}</span>{' '}
-                {filteredProducts.length === 1 ? 'product' : 'products'}
-              </p>
+              {!hasApiError && !allProductsQuery.isLoading && (
+                <p className="text-xs font-semibold text-nsc-muted tabular-nums">
+                  Showing <span className="text-nsc-heading">{filteredProducts.length}</span>{' '}
+                  {filteredProducts.length === 1 ? 'product' : 'products'}
+                </p>
+              )}
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'order' | 'name_asc' | 'name_desc')}
+                aria-label="Sort loan products"
+                className="h-9 rounded-xl border border-nsc-line bg-white px-3 text-xs font-semibold text-nsc-heading shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/25"
+              >
+                <option value="order">Featured Order</option>
+                <option value="name_asc">Name: A to Z</option>
+                <option value="name_desc">Name: Z to A</option>
+              </select>
 
               <div className="inline-flex items-center rounded-xl border border-nsc-line bg-white p-1 shadow-sm">
                 <button
@@ -272,6 +301,41 @@ export function ProductsPage() {
                 <Skeleton key={i} className="h-52" />
               ))}
             </div>
+          ) : hasApiError ? (
+            <Card className="p-10 text-center max-w-xl mx-auto">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-nsc-error border border-red-100">
+                <AlertCircle className="h-6 w-6" />
+              </div>
+              <p className="mt-4 text-base font-bold text-nsc-heading">
+                Unable to load loan products
+              </p>
+              <p className="text-xs text-nsc-muted mt-1.5 leading-relaxed">
+                {extractErrorMessage(
+                  allProductsQuery.error || categoriesQuery.error,
+                  'Could not reach the loan catalogue API. Please check your connection and retry.'
+                )}
+              </p>
+              <Button
+                className="mt-5 rounded-xl"
+                size="sm"
+                onClick={() => {
+                  void categoriesQuery.refetch();
+                  void allProductsQuery.refetch();
+                }}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </Button>
+            </Card>
+          ) : (allProductsQuery.data || []).length === 0 ? (
+            <Card className="p-10 text-center">
+              <p className="text-base font-bold text-nsc-heading">
+                No loan products published yet
+              </p>
+              <p className="text-xs text-nsc-muted mt-1.5">
+                Active loan products will appear here once published by the NSC administrator.
+              </p>
+            </Card>
           ) : filteredProducts.length === 0 ? (
             <Card className="p-10 text-center">
               <p className="text-base font-bold text-nsc-heading">No matching products found</p>
@@ -285,6 +349,7 @@ export function ProductsPage() {
                 onClick={() => {
                   setSearchText('');
                   handleCategoryChange('all');
+                  setSortBy('order');
                 }}
               >
                 Reset filters
@@ -349,6 +414,11 @@ export function ProductsPage() {
                             <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                             {product.eligibilityCriteria.length} checks
                           </span>
+                          {product.minAmount && product.maxAmount && (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-primary-light border border-blue-100 px-2 py-0.5 font-semibold text-primary tabular-nums">
+                              {formatINR(product.minAmount)} – {formatINR(product.maxAmount)}
+                            </span>
+                          )}
                         </div>
                       </div>
 

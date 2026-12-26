@@ -80,5 +80,5 @@ export const allowedOrigins = [
   env.LENDER_URL,
 ]
   .filter((v): v is string => Boolean(v && v.trim()))
-  .flatMap((v) => v.split(',').map((s) => s.trim()))
+  .flatMap((v) => v.split(',').map((s) => s.trim().replace(/\/+$/, '')))
   .filter(Boolean);

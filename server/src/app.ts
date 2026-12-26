@@ -9,6 +9,7 @@ import { requestIdMiddleware } from './middleware/requestId.js';
 import { sanitizeMiddleware } from './middleware/sanitize.js';
 import { generalLimiter } from './middleware/rateLimiter.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { AppError } from './utils/appError.js';
 import apiRoutes from './routes/index.js';
 
 export function createApp() {
@@ -29,11 +30,14 @@ export function createApp() {
     cors({
       origin(origin, callback) {
         if (!origin) return callback(null, true);
-        if (allowedOrigins.includes(origin)) return callback(null, true);
-        if (env.NODE_ENV !== 'production' && /^http:\/\/localhost:\d+$/.test(origin)) {
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes(normalizedOrigin)) return callback(null, true);
+        if (env.NODE_ENV !== 'production' && /^http:\/\/localhost:\d+$/.test(normalizedOrigin)) {
           return callback(null, true);
         }
-        return callback(new Error('Not allowed by CORS policy.'));
+        return callback(
+          new AppError(403, 'CORS_ORIGIN_DENIED', 'Origin is not allowed by CORS policy.')
+        );
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

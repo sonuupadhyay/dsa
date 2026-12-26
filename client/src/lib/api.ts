@@ -2,12 +2,19 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '@/stores/auth.store';
 import type { ApiResponse, CustomerSummary } from '@/types/api';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
+function resolveApiBaseUrl(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL || '').trim();
+  if (!raw) return '/api';
+  const withoutTrailing = raw.replace(/\/+$/, '');
+  return withoutTrailing.endsWith('/api') ? withoutTrailing : `${withoutTrailing}/api`;
+}
+
+const baseURL = resolveApiBaseUrl();
 
 export const api = axios.create({
   baseURL,
   withCredentials: true,
-  timeout: 15000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },

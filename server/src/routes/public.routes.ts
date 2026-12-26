@@ -14,6 +14,7 @@ router.get('/categories', async (req, res, next) => {
     const categories = await LoanCategory.find({ isActive: true })
       .sort({ sortOrder: 1, name: 1 })
       .lean();
+    res.setHeader('Cache-Control', 'no-cache');
     res.json({ success: true, requestId: req.requestId, data: categories });
   } catch (err) {
     next(err);
@@ -31,12 +32,22 @@ router.get('/products', async (req, res, next) => {
       filter.$or = [
         { name: { $regex: safe, $options: 'i' } },
         { shortDescription: { $regex: safe, $options: 'i' } },
+        { description: { $regex: safe, $options: 'i' } },
       ];
     }
-    const products = await LoanProduct.find(filter)
-      .sort({ sortOrder: 1, name: 1 })
-      .lean();
-    res.json({ success: true, requestId: req.requestId, data: products });
+
+    let sortSpec: Record<string, 1 | -1> = { sortOrder: 1, name: 1 };
+    if (req.query.sort === 'name_asc') sortSpec = { name: 1 };
+    if (req.query.sort === 'name_desc') sortSpec = { name: -1 };
+
+    const products = await LoanProduct.find(filter).sort(sortSpec).lean();
+    res.setHeader('Cache-Control', 'no-cache');
+    res.json({
+      success: true,
+      requestId: req.requestId,
+      meta: { total: products.length },
+      data: products,
+    });
   } catch (err) {
     next(err);
   }
@@ -52,6 +63,7 @@ router.get('/products/:slug', async (req, res, next) => {
     if (!product) {
       throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Loan product not found.');
     }
+    res.setHeader('Cache-Control', 'no-cache');
     res.json({ success: true, requestId: req.requestId, data: product });
   } catch (err) {
     next(err);
@@ -61,6 +73,7 @@ router.get('/products/:slug', async (req, res, next) => {
 router.get('/faqs', async (req, res, next) => {
   try {
     const faqs = await Faq.find({ isActive: true }).sort({ sortOrder: 1 }).lean();
+    res.setHeader('Cache-Control', 'no-cache');
     res.json({ success: true, requestId: req.requestId, data: faqs });
   } catch (err) {
     next(err);
