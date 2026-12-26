@@ -6,7 +6,8 @@ import {
   type OtpPurpose,
 } from '../constants/statuses.js';
 
-export interface ICustomerOtp extends Document {
+export interface ICustomerOtp extends Document<mongoose.Types.ObjectId> {
+  _id: mongoose.Types.ObjectId;
   customer?: mongoose.Types.ObjectId | null;
   identifier: string;
   channel: OtpChannel;

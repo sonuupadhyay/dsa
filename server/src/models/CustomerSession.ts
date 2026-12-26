@@ -1,6 +1,7 @@
 import mongoose, { Schema, type Document, type Model } from 'mongoose';
 
-export interface ICustomerSession extends Document {
+export interface ICustomerSession extends Document<mongoose.Types.ObjectId> {
+  _id: mongoose.Types.ObjectId;
   customer: mongoose.Types.ObjectId;
   tokenFamily: string;
   refreshTokenHash: string;

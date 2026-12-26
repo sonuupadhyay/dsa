@@ -15,8 +15,19 @@ export function notFoundHandler(req: Request, res: Response): void {
   });
 }
 
+interface MongoDuplicateError {
+  code?: number | string;
+  keyPattern?: Record<string, number>;
+}
+
+function isMongoDuplicateError(err: unknown): err is MongoDuplicateError & { keyPattern: Record<string, number> } {
+  if (typeof err !== 'object' || err === null) return false;
+  const candidate = err as MongoDuplicateError;
+  return candidate.code === 11000 && typeof candidate.keyPattern === 'object' && candidate.keyPattern !== null;
+}
+
 export function errorHandler(
-  err: Error & { code?: number | string; keyPattern?: Record<string, number> },
+  err: unknown,
   req: Request,
   res: Response,
   _next: NextFunction
@@ -35,7 +46,7 @@ export function errorHandler(
   }
 
   // Mongo duplicate key error
-  if (err.code === 11000 && err.keyPattern) {
+  if (isMongoDuplicateError(err)) {
     const field = Object.keys(err.keyPattern)[0] || 'field';
     res.status(409).json({
       success: false,
@@ -49,10 +60,12 @@ export function errorHandler(
   }
 
   if (err instanceof mongoose.Error.ValidationError) {
-    const details = Object.values(err.errors).map((e) => ({
-      path: e.path,
-      message: e.message,
-    }));
+    const details = Object.values(err.errors).map(
+      (e: mongoose.Error.ValidatorError | mongoose.Error.CastError) => ({
+        path: e.path,
+        message: e.message,
+      })
+    );
     res.status(400).json({
       success: false,
       requestId: req.requestId,
@@ -77,12 +90,15 @@ export function errorHandler(
     return;
   }
 
+  const errorMessage = err instanceof Error ? err.message : String(err);
+  const errorStack = err instanceof Error ? err.stack : undefined;
+
   logger.error('Unhandled server error', {
     requestId: req.requestId,
     method: req.method,
     path: req.originalUrl,
-    error: err.message,
-    ...(env.NODE_ENV !== 'production' ? { stack: err.stack } : {}),
+    error: errorMessage,
+    ...(env.NODE_ENV !== 'production' && errorStack ? { stack: errorStack } : {}),
   });
 
   res.status(500).json({

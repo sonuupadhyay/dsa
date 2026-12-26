@@ -100,10 +100,10 @@ async function deliverOtp(
   }
 
   if (channel === OTP_CHANNEL.MOBILE && env.OTP_PROVIDER === 'webhook' && env.SMS_WEBHOOK_URL) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const controller = new globalThis.AbortController();
+    const timer: ReturnType<typeof setTimeout> = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(env.SMS_WEBHOOK_URL, {
+      const response = await globalThis.fetch(env.SMS_WEBHOOK_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -2,7 +2,8 @@ import mongoose, { Schema, type Document, type Model } from 'mongoose';
 import { ALL_ROLES, ROLES, type Role } from '../constants/roles.js';
 import { CUSTOMER_STATUS, type CustomerStatus } from '../constants/statuses.js';
 
-export interface ICustomer extends Document {
+export interface ICustomer extends Document<mongoose.Types.ObjectId> {
+  _id: mongoose.Types.ObjectId;
   customerId: string;
   fullName: string;
   mobile: string;
