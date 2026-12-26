@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, ArrowRight } from 'lucide-react';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -161,13 +161,17 @@ export function LoginPage() {
             <Label htmlFor="identifier" required>
               Email or Mobile Number
             </Label>
-            <Input
-              id="identifier"
-              placeholder="rahul@example.com or 9876543210"
-              autoComplete="username"
-              error={errors.identifier?.message}
-              {...register('identifier')}
-            />
+            <div className="relative">
+              <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                id="identifier"
+                placeholder="rahul@example.com or 9876543210"
+                autoComplete="username"
+                className="h-11 rounded-xl pl-10 shadow-[inset_0_1px_2px_rgba(23,37,84,0.03)]"
+                error={errors.identifier?.message}
+                {...register('identifier')}
+              />
+            </div>
             <FieldError message={errors.identifier?.message} />
           </div>
 
@@ -178,25 +182,26 @@ export function LoginPage() {
               </Label>
               <Link
                 to="/forgot-password"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-semibold text-primary hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
             <div className="relative">
+              <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Enter your password"
                 autoComplete="current-password"
-                className="pr-10"
+                className="h-11 rounded-xl pl-10 pr-10 shadow-[inset_0_1px_2px_rgba(23,37,84,0.03)]"
                 error={errors.password?.message}
                 {...register('password')}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-nsc-muted hover:text-nsc-text"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-nsc-muted hover:text-primary transition-colors"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -205,8 +210,9 @@ export function LoginPage() {
             <FieldError message={errors.password?.message} />
           </div>
 
-          <Button type="submit" className="w-full" size="lg" isLoading={isSubmitting}>
+          <Button type="submit" className="w-full rounded-xl mt-1" size="lg" isLoading={isSubmitting}>
             Sign In
+            <ArrowRight className="h-4 w-4" />
           </Button>
         </form>
       ) : (
@@ -215,13 +221,17 @@ export function LoginPage() {
             <Label htmlFor="otp-identifier" required>
               Registered Email or Mobile Number
             </Label>
-            <Input
-              id="otp-identifier"
-              placeholder="rahul@example.com or 9876543210"
-              value={otpIdentifier}
-              disabled={otpSent}
-              onChange={(e) => setOtpIdentifier(e.target.value)}
-            />
+            <div className="relative">
+              <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                id="otp-identifier"
+                placeholder="rahul@example.com or 9876543210"
+                className="h-11 rounded-xl pl-10 shadow-[inset_0_1px_2px_rgba(23,37,84,0.03)]"
+                value={otpIdentifier}
+                disabled={otpSent}
+                onChange={(e) => setOtpIdentifier(e.target.value)}
+              />
+            </div>
           </div>
 
           {!otpSent ? (
@@ -287,12 +297,18 @@ export function LoginPage() {
         </div>
       )}
 
-      <p className="mt-6 text-center text-xs text-nsc-muted">
-        New to NSC?{' '}
-        <Link to="/register" className="font-semibold text-primary hover:underline">
-          Create a customer account
-        </Link>
-      </p>
+      <div className="mt-6 pt-5 border-t border-nsc-line/80 text-center">
+        <p className="text-xs text-nsc-muted">
+          New to NSC?{' '}
+          <Link
+            to="/register"
+            className="font-bold text-primary hover:underline inline-flex items-center gap-0.5"
+          >
+            Create a customer account
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </p>
+      </div>
     </AuthLayout>
   );
 }

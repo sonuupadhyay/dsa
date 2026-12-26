@@ -150,13 +150,22 @@ export function AuthLayout({
             </Link>
           </div>
 
-          <div className="surface-3d rounded-3xl p-6 sm:p-8 border-t-2 border-t-primary/80">
+          <div className="surface-3d rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#60A5FA] via-[#2563EB] to-[#1D4ED8]"
+            />
             <div className="mb-6">
               <h2 className="text-2xl font-extrabold tracking-tight text-nsc-heading">{title}</h2>
               <p className="text-xs sm:text-sm text-nsc-muted mt-1">{subtitle}</p>
             </div>
             {children}
           </div>
+
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-nsc-muted">
+            <Lock className="h-3 w-3 text-primary/75" />
+            Protected with rotating HttpOnly sessions · NSC Bhopal
+          </p>
         </div>
       </div>
     </div>
