@@ -47,7 +47,9 @@ function assertArrayResponse<T>(payload: unknown, endpoint: string): T[] {
   ) {
     return (payload as ApiResponse<T[]>).data;
   }
-  throw new Error(`Invalid response received from ${endpoint}.`);
+  throw new Error(
+    `API endpoint ${endpoint} did not return valid JSON data. Verify VITE_API_BASE_URL points to the live NSC backend.`
+  );
 }
 
 export const publicService = {
