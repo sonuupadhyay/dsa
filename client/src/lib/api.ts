@@ -2,17 +2,33 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '@/stores/auth.store';
 import type { ApiResponse, CustomerSummary } from '@/types/api';
 
-function resolveApiBaseUrl(): string {
+function resolveApiBaseUrl(): { url: string; configured: boolean } {
   const raw = (import.meta.env.VITE_API_BASE_URL || '').trim();
-  if (!raw) return '/api';
+  if (!raw) {
+    if (import.meta.env.PROD) {
+      return { url: '', configured: false };
+    }
+    return { url: '/api', configured: true };
+  }
   const withoutTrailing = raw.replace(/\/+$/, '');
-  return withoutTrailing.endsWith('/api') ? withoutTrailing : `${withoutTrailing}/api`;
+  const normalized = withoutTrailing.endsWith('/api')
+    ? withoutTrailing
+    : `${withoutTrailing}/api`;
+  return { url: normalized, configured: true };
 }
 
-const baseURL = resolveApiBaseUrl();
+const resolved = resolveApiBaseUrl();
+export const isApiConfigured = resolved.configured;
+const baseURL = resolved.url;
+
+if (!isApiConfigured) {
+  console.error(
+    '[NSC Portal] Missing VITE_API_BASE_URL environment variable in production. Set VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api in Vercel and redeploy.'
+  );
+}
 
 export const api = axios.create({
-  baseURL,
+  baseURL: baseURL || undefined,
   withCredentials: true,
   timeout: 30000,
   headers: {
@@ -21,6 +37,13 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (!isApiConfigured) {
+    return Promise.reject(
+      new Error(
+        'Production API URL is not configured. Please set VITE_API_BASE_URL in Vercel Environment Variables and redeploy.'
+      )
+    );
+  }
   const token = useAuthStore.getState().accessToken;
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -31,6 +54,10 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 let refreshPromise: Promise<string | null> | null = null;
 
 async function performRefresh(): Promise<string | null> {
+  if (!isApiConfigured) {
+    useAuthStore.getState().clearSession();
+    return null;
+  }
   try {
     const response = await axios.post<
       ApiResponse<{ customer: CustomerSummary; accessToken: string }>

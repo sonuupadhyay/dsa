@@ -73,12 +73,19 @@ if (parsed.data.NODE_ENV === 'production' && parsed.data.OTP_PROVIDER === 'local
 
 export const env = parsed.data;
 
-export const allowedOrigins = [
-  env.FRONTEND_URL,
-  env.ADMIN_URL,
-  env.DSA_URL,
-  env.LENDER_URL,
-]
-  .filter((v): v is string => Boolean(v && v.trim()))
-  .flatMap((v) => v.split(',').map((s) => s.trim().replace(/\/+$/, '')))
-  .filter(Boolean);
+const PRODUCTION_FRONTEND_ORIGINS = ['https://client-vert-six-66.vercel.app'];
+
+export const allowedOrigins = Array.from(
+  new Set(
+    [
+      ...PRODUCTION_FRONTEND_ORIGINS,
+      env.FRONTEND_URL,
+      env.ADMIN_URL,
+      env.DSA_URL,
+      env.LENDER_URL,
+    ]
+      .filter((v): v is string => Boolean(v && v.trim()))
+      .flatMap((v) => v.split(',').map((s) => s.trim().replace(/\/+$/, '')))
+      .filter(Boolean)
+  )
+);

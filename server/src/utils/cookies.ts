@@ -5,10 +5,12 @@ export const REFRESH_COOKIE_NAME = 'nsc_refresh_token';
 export const ACCESS_COOKIE_NAME = 'nsc_access_token';
 
 function baseCookieOptions() {
+  const isSecure = env.NODE_ENV === 'production' || env.COOKIE_SECURE;
   return {
     httpOnly: true,
-    secure: env.NODE_ENV === 'production' || env.COOKIE_SECURE,
-    sameSite: 'lax' as const,
+    secure: isSecure,
+    // Cross-origin Vercel frontend -> Render backend requires SameSite=None + Secure
+    sameSite: (isSecure ? 'none' : 'lax') as 'none' | 'lax',
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };
 }

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { authService } from '@/services/auth.service';
+import { isApiConfigured } from '@/lib/api';
 import { useAuthStore } from '@/stores/auth.store';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PortalLayout } from '@/components/layout/PortalLayout';
@@ -33,6 +34,12 @@ function SessionBootstrap({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    if (!isApiConfigured) {
+      clearSession();
+      return () => {
+        active = false;
+      };
+    }
     authService
       .refreshSession()
       .then((res) => {
