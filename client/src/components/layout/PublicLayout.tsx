@@ -22,7 +22,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Finovest / Zinexa crisp white top navbar */}
-      <header className="sticky top-0 z-40 h-[76px] bg-white/95 backdrop-blur border-b border-nsc-line/80">
+      <header className="sticky top-0 z-40 h-[66px] bg-white/95 backdrop-blur border-b border-nsc-line/80">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0">
             <BrandLogo />

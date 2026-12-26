@@ -39,24 +39,24 @@ const HERO_SHOWCASE = [
     slug: 'vehicle-finance',
     label: 'Vehicle Finance',
     image: '/images/loans/vehicle-finance.jpg',
-    heightClass: 'h-32 sm:h-36 lg:h-40',
-    offsetClass: 'lg:translate-y-4',
+    heightClass: 'h-28 sm:h-32 lg:h-[132px]',
+    offsetClass: 'lg:translate-y-2',
     accent: 'text-rose-600',
   },
   {
     slug: 'business-finance',
     label: 'Business & MSME',
     image: '/images/loans/business-finance.jpg',
-    heightClass: 'h-36 sm:h-44 lg:h-48',
-    offsetClass: 'lg:translate-y-1',
+    heightClass: 'h-32 sm:h-36 lg:h-[150px]',
+    offsetClass: 'lg:translate-y-0.5',
     accent: 'text-teal-600',
   },
   {
     slug: 'property-finance',
     label: 'Home & Property',
     image: '/images/loans/property-finance.jpg',
-    heightClass: 'h-40 sm:h-48 lg:h-56',
-    offsetClass: 'lg:-translate-y-2',
+    heightClass: 'h-36 sm:h-40 lg:h-[168px]',
+    offsetClass: 'lg:-translate-y-1',
     accent: 'text-primary',
     featured: true,
   },
@@ -64,16 +64,16 @@ const HERO_SHOWCASE = [
     slug: 'personal-finance',
     label: 'Personal Loan',
     image: '/images/loans/personal-loan.jpg',
-    heightClass: 'h-36 sm:h-44 lg:h-48',
-    offsetClass: 'lg:translate-y-1',
+    heightClass: 'h-32 sm:h-36 lg:h-[150px]',
+    offsetClass: 'lg:translate-y-0.5',
     accent: 'text-blue-600',
   },
   {
     slug: 'other-finance',
     label: 'Education & Gold',
     image: '/images/loans/other-finance.jpg',
-    heightClass: 'h-32 sm:h-36 lg:h-40',
-    offsetClass: 'lg:translate-y-4',
+    heightClass: 'h-28 sm:h-32 lg:h-[132px]',
+    offsetClass: 'lg:translate-y-2',
     accent: 'text-indigo-600',
   },
 ];
@@ -148,13 +148,13 @@ export function HomePage() {
           className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[680px] rounded-full bg-blue-300/20 blur-3xl"
         />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 sm:pt-12 sm:pb-12 text-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-8 sm:pt-8 sm:pb-10 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-blue-200/80 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-primary shadow-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             Multi-Lender DSA Platform · Bhopal, MP
           </span>
 
-          <h1 className="mt-4 text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight text-nsc-heading max-w-3xl mx-auto leading-[1.1]">
+          <h1 className="mt-3 text-3xl sm:text-5xl lg:text-[48px] font-extrabold tracking-tight text-nsc-heading max-w-3xl mx-auto leading-[1.09]">
             Find the{' '}
             <span className="bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] bg-clip-text text-transparent">
               Right Loan
@@ -162,14 +162,14 @@ export function HomePage() {
             for Your Financial Needs
           </h1>
 
-          <p className="mt-3.5 text-sm sm:text-[15px] text-nsc-muted max-w-xl mx-auto leading-relaxed">
+          <p className="mt-3 text-sm sm:text-[14.5px] text-nsc-muted max-w-xl mx-auto leading-relaxed">
             Explore loan options from multiple lending partners through one convenient platform
             operated by Namah Siddham Corporation Private Limited.
           </p>
 
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/products">
-              <Button size="lg" className="rounded-full px-7 h-11 text-sm w-full sm:w-auto">
+              <Button size="lg" className="rounded-full px-7 h-10 text-sm w-full sm:w-auto">
                 Explore Loan Products
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -178,7 +178,7 @@ export function HomePage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="rounded-full px-7 h-11 text-sm bg-white/95 w-full sm:w-auto"
+                className="rounded-full px-7 h-10 text-sm bg-white/95 w-full sm:w-auto"
               >
                 Check Eligibility / EMI
               </Button>
@@ -186,7 +186,7 @@ export function HomePage() {
           </div>
 
           {/* Crisp centered trust strip */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11.5px] font-semibold text-nsc-muted">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11.5px] font-semibold text-nsc-muted">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
               Consent-First Data Sharing
@@ -201,13 +201,14 @@ export function HomePage() {
             </span>
           </div>
 
-          {/* Zinexa-Inspired 5-Card 3D Visual Showcase Strip (Bespoke 3D Renders) */}
-          <div className="mt-9 sm:mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 items-end max-w-6xl mx-auto pb-2">
+          {/* Zinexa-Inspired 5-Card 3D Visual Showcase Strip (fits cleanly above fold!) */}
+          <div className="mt-6 sm:mt-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 items-end max-w-6xl mx-auto pb-2">
             {HERO_SHOWCASE.map((item, idx) => (
               <Tilt3D
                 key={item.slug}
                 maxTilt={9}
                 scale={1.04}
+                glare={false}
                 className={cn(
                   'rounded-2xl',
                   item.offsetClass,
@@ -218,15 +219,20 @@ export function HomePage() {
                 <Link
                   to={`/products?category=${item.slug}`}
                   className={cn(
-                    'group block rounded-2xl bg-white p-2 border transition-all preserve-3d',
+                    'group relative block rounded-2xl bg-white p-2 border transition-all preserve-3d',
                     item.featured
-                      ? 'border-blue-200 shadow-[0_24px_48px_-16px_rgba(37,99,235,0.32)] ring-2 ring-blue-100/70'
-                      : 'border-white shadow-[0_18px_36px_-14px_rgba(23,37,84,0.16)] hover:border-blue-200'
+                      ? 'border-blue-200 shadow-[0_22px_44px_-16px_rgba(37,99,235,0.34)] ring-2 ring-blue-100/80'
+                      : 'border-blue-100/70 shadow-[0_16px_32px_-14px_rgba(23,37,84,0.16)] hover:border-blue-200'
                   )}
                 >
+                  {item.featured && (
+                    <span className="absolute top-3.5 left-3.5 z-10 inline-flex items-center rounded-full bg-primary text-white text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 shadow-sm">
+                      Popular
+                    </span>
+                  )}
                   <div
                     className={cn(
-                      'w-full rounded-xl overflow-hidden bg-[#F2F7FF]',
+                      'w-full rounded-xl overflow-hidden bg-[#F2F7FF] border border-blue-100/60',
                       item.heightClass
                     )}
                   >
@@ -237,12 +243,12 @@ export function HomePage() {
                     />
                   </div>
                   <div className="px-2 pt-2.5 pb-1 flex items-center justify-between gap-1">
-                    <span className="text-[11.5px] font-bold text-nsc-heading truncate">
+                    <span className="text-[12px] font-bold text-[#0F1E46] truncate">
                       {item.label}
                     </span>
                     <ArrowRight
                       className={cn(
-                        'h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5',
+                        'h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5',
                         item.accent
                       )}
                     />
