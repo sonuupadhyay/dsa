@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { authService } from '@/services/auth.service';
-import { isApiConfigured } from '@/lib/api';
-import { useAuthStore } from '@/stores/auth.store';
+import { isApiConfigured, performRefresh } from '@/lib/api';
+import { hasSessionHint, useAuthStore } from '@/stores/auth.store';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PortalLayout } from '@/components/layout/PortalLayout';
 import { HomePage } from '@/pages/public/HomePage';
@@ -29,29 +28,22 @@ const queryClient = new QueryClient({
 });
 
 function SessionBootstrap({ children }: { children: React.ReactNode }) {
-  const setSession = useAuthStore((s) => s.setSession);
   const clearSession = useAuthStore((s) => s.clearSession);
+  const bootstrappedRef = useRef(false);
 
   useEffect(() => {
-    let active = true;
-    if (!isApiConfigured) {
+    if (bootstrappedRef.current) return;
+    bootstrappedRef.current = true;
+
+    // Never fire /refresh-token for first-time or logged-out visitors browsing public pages
+    if (!isApiConfigured || !hasSessionHint()) {
       clearSession();
-      return () => {
-        active = false;
-      };
+      return;
     }
-    authService
-      .refreshSession()
-      .then((res) => {
-        if (active) setSession(res.data.customer, res.data.accessToken);
-      })
-      .catch(() => {
-        if (active) clearSession();
-      });
-    return () => {
-      active = false;
-    };
-  }, [setSession, clearSession]);
+
+    // Single-flight deduplicated refresh (safe under StrictMode & concurrent 401s)
+    void performRefresh();
+  }, [clearSession]);
 
   return <>{children}</>;
 }

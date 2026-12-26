@@ -46,7 +46,7 @@ export async function registerController(req: Request, res: Response, next: Next
 export async function loginController(req: Request, res: Response, next: NextFunction) {
   try {
     const result = await loginWithPassword(req.body, getMeta(req));
-    setAuthCookies(res, result.accessToken, result.refreshToken);
+    setAuthCookies(res, result.accessToken, result.refreshToken, req);
     res.json({
       success: true,
       requestId: req.requestId,
@@ -80,7 +80,7 @@ export async function verifyOtpController(req: Request, res: Response, next: Nex
   try {
     const result = await verifyCustomerOtp(req.body, getMeta(req));
     if ('accessToken' in result && result.accessToken && result.refreshToken) {
-      setAuthCookies(res, result.accessToken, result.refreshToken);
+      setAuthCookies(res, result.accessToken, result.refreshToken, req);
       res.json({
         success: true,
         requestId: req.requestId,
@@ -109,7 +109,7 @@ export async function refreshTokenController(req: Request, res: Response, next: 
   try {
     const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME] || req.body?.refreshToken;
     const result = await rotateRefreshToken(refreshToken, getMeta(req));
-    setAuthCookies(res, result.accessToken, result.refreshToken);
+    setAuthCookies(res, result.accessToken, result.refreshToken, req);
     res.json({
       success: true,
       requestId: req.requestId,
@@ -119,7 +119,7 @@ export async function refreshTokenController(req: Request, res: Response, next: 
       },
     });
   } catch (err) {
-    clearAuthCookies(res);
+    clearAuthCookies(res, req);
     next(err);
   }
 }
@@ -132,7 +132,7 @@ export async function logoutController(req: Request, res: Response, next: NextFu
       customerId: req.user?.id,
       meta: getMeta(req),
     });
-    clearAuthCookies(res);
+    clearAuthCookies(res, req);
     res.json({
       success: true,
       requestId: req.requestId,
@@ -181,7 +181,7 @@ export async function forgotPasswordController(req: Request, res: Response, next
 export async function resetPasswordController(req: Request, res: Response, next: NextFunction) {
   try {
     await resetPasswordWithOtp(req.body, getMeta(req));
-    clearAuthCookies(res);
+    clearAuthCookies(res, req);
     res.json({
       success: true,
       requestId: req.requestId,

@@ -53,27 +53,36 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
 let refreshPromise: Promise<string | null> | null = null;
 
-async function performRefresh(): Promise<string | null> {
+export function performRefresh(): Promise<string | null> {
+  if (refreshPromise) return refreshPromise;
   if (!isApiConfigured) {
     useAuthStore.getState().clearSession();
-    return null;
+    return Promise.resolve(null);
   }
-  try {
-    const response = await axios.post<
-      ApiResponse<{ customer: CustomerSummary; accessToken: string }>
-    >(`${baseURL}/customer/auth/refresh-token`, {}, { withCredentials: true });
-    const { customer, accessToken } = response.data.data;
-    useAuthStore.getState().setSession(customer, accessToken);
-    return accessToken;
-  } catch {
-    useAuthStore.getState().clearSession();
-    return null;
-  } finally {
-    refreshPromise = null;
-  }
+  refreshPromise = axios
+    .post<ApiResponse<{ customer: CustomerSummary; accessToken: string }>>(
+      `${baseURL}/customer/auth/refresh-token`,
+      {},
+      { withCredentials: true }
+    )
+    .then((response) => {
+      const { customer, accessToken } = response.data.data;
+      useAuthStore.getState().setSession(customer, accessToken);
+      return accessToken;
+    })
+    .catch(() => {
+      useAuthStore.getState().clearSession();
+      return null;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+  return refreshPromise;
 }
 
 const AUTH_SKIP_REFRESH_PATHS = [
+  '/public/',
+  '/health',
   '/customer/auth/login',
   '/customer/auth/register',
   '/customer/auth/refresh-token',
@@ -100,10 +109,7 @@ api.interceptors.response.use(
     }
 
     originalRequest._retry = true;
-    if (!refreshPromise) {
-      refreshPromise = performRefresh();
-    }
-    const newAccessToken = await refreshPromise;
+    const newAccessToken = await performRefresh();
 
     if (!newAccessToken) {
       return Promise.reject(error);
