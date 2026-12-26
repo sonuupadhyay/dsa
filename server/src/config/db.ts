@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 import { logger } from './logger.js';
@@ -14,10 +15,27 @@ export async function connectDatabase(uri?: string): Promise<void> {
     logger.warn('MongoDB disconnected');
   });
 
-  await mongoose.connect(targetUri, {
-    serverSelectionTimeoutMS: 8000,
+  const options = {
+    serverSelectionTimeoutMS: 10000,
     maxPoolSize: 20,
-  });
+  };
+
+  try {
+    await mongoose.connect(targetUri, options);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const isSrvRefused =
+      targetUri.startsWith('mongodb+srv://') &&
+      /querySrv|ECONNREFUSED|ENOTFOUND/i.test(msg);
+
+    if (isSrvRefused && env.NODE_ENV !== 'production') {
+      logger.warn('Local DNS refused MongoDB SRV lookup; retrying with public DNS (8.8.8.8, 1.1.1.1)');
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+      await mongoose.connect(targetUri, options);
+    } else {
+      throw err;
+    }
+  }
 
   logger.info('MongoDB connected', {
     dbName: mongoose.connection.name,
