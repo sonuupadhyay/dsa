@@ -145,7 +145,7 @@ export function SegmentedTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(tab.id)}
             className={cn(
-              'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5',
+              'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center justify-center gap-1.5',
               active
                 ? 'btn-3d text-white'
                 : 'text-nsc-muted hover:text-nsc-heading hover:bg-white/70'

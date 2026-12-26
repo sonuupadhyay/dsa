@@ -41,6 +41,7 @@ export function extractErrorMessage(err: unknown, fallback = 'Something went wro
   if (typeof err === 'string') return err;
   if (typeof err === 'object') {
     const maybe = err as {
+      code?: string;
       response?: { data?: { error?: { message?: string; details?: Array<{ message: string }> } } };
       message?: string;
     };
@@ -48,6 +49,9 @@ export function extractErrorMessage(err: unknown, fallback = 'Something went wro
     if (apiMsg) {
       const firstDetail = maybe.response?.data?.error?.details?.[0]?.message;
       return firstDetail ? `${apiMsg} (${firstDetail})` : apiMsg;
+    }
+    if (maybe.code === 'ERR_NETWORK' || maybe.message === 'Network Error') {
+      return 'Unable to connect to the NSC server. Please ensure the backend service is running and try again.';
     }
     if (maybe.message) return maybe.message;
   }

@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { FieldError, Input, Label } from '@/components/ui/FormControls';
 import { OtpInput } from '@/components/ui/OtpInput';
+import { SegmentedTabs } from '@/components/ui/Primitives';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/stores/auth.store';
-import { cn, extractErrorMessage } from '@/lib/utils';
+import { extractErrorMessage } from '@/lib/utils';
 
 const passwordSchema = z.object({
   identifier: z.string().trim().min(5, 'Enter your registered email or 10-digit mobile number.'),
@@ -133,37 +134,19 @@ export function LoginPage() {
       title="Welcome back"
       subtitle="Sign in to access your NSC customer account and profile."
     >
-      <div className="grid grid-cols-2 rounded-lg bg-primary-light p-1 mb-5">
-        <button
-          type="button"
-          onClick={() => {
-            setMode('password');
+      <div className="mb-5">
+        <SegmentedTabs
+          value={mode}
+          onChange={(val) => {
+            setMode(val);
             setError(null);
           }}
-          className={cn(
-            'rounded-md py-2 text-xs font-semibold transition-colors',
-            mode === 'password'
-              ? 'bg-white text-nsc-text shadow-sm'
-              : 'text-nsc-muted hover:text-nsc-text'
-          )}
-        >
-          Password Login
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode('otp');
-            setError(null);
-          }}
-          className={cn(
-            'rounded-md py-2 text-xs font-semibold transition-colors',
-            mode === 'otp'
-              ? 'bg-white text-nsc-text shadow-sm'
-              : 'text-nsc-muted hover:text-nsc-text'
-          )}
-        >
-          OTP Login
-        </button>
+          className="w-full grid grid-cols-2"
+          tabs={[
+            { id: 'password', label: 'Password Login' },
+            { id: 'otp', label: 'OTP Login' },
+          ]}
+        />
       </div>
 
       {error && (
